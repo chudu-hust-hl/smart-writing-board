@@ -1,0 +1,127 @@
+.toolbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: linear-gradient(135deg, #d8efff 0%, #a7d8ff 100%);
+  border-bottom: 1px solid rgba(0, 123, 255, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 20px rgba(0, 123, 255, 0.1);
+}
+
+.toolbarButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 12px;
+  background: white;
+  color: #2c3e50;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+  min-width: 120px;
+  justify-content: center;
+}
+
+.toolbarButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 123, 255, 0.25);
+  background: #f8fdff;
+}
+
+.toolbarButton:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(0, 123, 255, 0.2);
+}
+
+.toolbarButton.primary {
+  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  color: white;
+}
+
+.toolbarButton.primary:hover {
+  background: linear-gradient(135deg, #0069d9 0%, #004085 100%);
+  box-shadow: 0 4px 16px rgba(0, 123, 255, 0.4);
+}
+
+.toolbarButton.danger {
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+  color: white;
+}
+
+.toolbarButton.danger:hover {
+  background: linear-gradient(135deg, #ff5252 0%, #d63031 100%);
+}
+
+.toolbarButton.warning {
+  background: linear-gradient(135deg, #ffa726 0%, #fb8c00 100%);
+  color: white;
+}
+
+.toolbarButton.warning:hover {
+  background: linear-gradient(135deg, #ff9800 0%, #e65100 100%);
+}
+
+.buttonIcon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.buttonText {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .toolbar {
+    gap: 12px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+  
+  .toolbarButton {
+    min-width: 100px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  .buttonIcon {
+    font-size: 16px;
+  }
+  
+  .buttonText {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .toolbar {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  
+  .toolbarButton {
+    min-width: 80px;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  
+  .buttonText {
+    display: none;
+  }
+  
+  .buttonIcon {
+    font-size: 20px;
+  }
+}
