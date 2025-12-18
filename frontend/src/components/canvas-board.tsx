@@ -1,139 +1,131 @@
-import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from "react";
-import styles from "../styles/CanvasBoard.module.css";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
+import type { StrokeData, Point } from "../services/db/indexedDb";
 
 interface CanvasBoardProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onStrokeComplete?: (strokeData: any) => void;
+  onStrokeComplete?: (stroke: StrokeData) => void;
   onDrawingStateChange?: (isDrawing: boolean) => void;
 }
 
 const CanvasBoard = forwardRef<HTMLCanvasElement, CanvasBoardProps>(
   ({ onStrokeComplete, onDrawingStateChange }, ref) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
-    const [drawing, setDrawing] = useState(false);
-    const [currentStroke, setCurrentStroke] = useState<{x: number, y: number}[]>([]);
+    const [isDrawing, setIsDrawing] = useState(false);
+    const [currentStroke, setCurrentStroke] = useState<Point[]>([]);
+    const [currentColor] = useState("#2c3e50");
+    const [currentThickness] = useState(3);
 
-    // Expose canvas ref to parent
-    useImperativeHandle(ref, () => canvasRef.current!, []);
+    useImperativeHandle(ref, () => canvasRef.current!);
 
     useEffect(() => {
-      const canvas = canvasRef.current!;
-      const ctx = canvas.getContext("2d")!;
-      
-      // Set canvas size to fill container
-      const resizeCanvas = () => {
-        canvas.width = canvas.offsetWidth;
-        canvas.height = canvas.offsetHeight;
-        
-        // Reapply context settings after resize
-        ctx.lineWidth = 3;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.strokeStyle = "#2c3e50";
-        ctx.fillStyle = "white";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      };
+      const canvas = canvasRef.current;
+      if (!canvas) return;
 
-      resizeCanvas();
-      window.addEventListener('resize', resizeCanvas);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
 
-      // Initial canvas setup
-      ctx.lineWidth = 3;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "#2c3e50";
+      // Set canvas size
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
 
-      return () => window.removeEventListener('resize', resizeCanvas);
+      // Fill with white background
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
     }, []);
 
-    useEffect(() => {
-      onDrawingStateChange?.(drawing);
-    }, [drawing, onDrawingStateChange]);
+    const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
 
-    const getCoordinates = (e: React.MouseEvent | React.TouchEvent) => {
-      const canvas = canvasRef.current!;
       const rect = canvas.getBoundingClientRect();
-      
-      if ('touches' in e) {
-        // Touch event
-        const touch = e.touches[0] || e.changedTouches[0];
-        return {
-          x: touch.clientX - rect.left,
-          y: touch.clientY - rect.top
-        };
-      } else {
-        // Mouse event
-        return {
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top
-        };
+      const x = 'touches' in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
+      const y = 'touches' in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
+
+      const point: Point = {
+        x,
+        y,
+        timestamp: Date.now(),
+      };
+
+      setCurrentStroke([point]);
+      setIsDrawing(true);
+      if (onDrawingStateChange) {
+        onDrawingStateChange(true);
+      }
+
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.strokeStyle = currentColor;
+        ctx.lineWidth = currentThickness;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
       }
     };
 
-    const startDraw = (e: React.MouseEvent | React.TouchEvent) => {
-      e.preventDefault();
-      const coords = getCoordinates(e);
-      const ctx = canvasRef.current!.getContext("2d")!;
-      
-      ctx.beginPath();
-      ctx.moveTo(coords.x, coords.y);
-      setDrawing(true);
-      setCurrentStroke([coords]);
+    const draw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+      if (!isDrawing) return;
+
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      const rect = canvas.getBoundingClientRect();
+      const x = 'touches' in e ? e.touches[0].clientX - rect.left : e.clientX - rect.left;
+      const y = 'touches' in e ? e.touches[0].clientY - rect.top : e.clientY - rect.top;
+
+      const point: Point = {
+        x,
+        y,
+        timestamp: Date.now(),
+      };
+
+      setCurrentStroke((prev) => [...prev, point]);
+
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
     };
 
-    const draw = (e: React.MouseEvent | React.TouchEvent) => {
-      if (!drawing) return;
-      e.preventDefault();
-      
-      const coords = getCoordinates(e);
-      const ctx = canvasRef.current!.getContext("2d")!;
-      
-      ctx.lineTo(coords.x, coords.y);
-      ctx.stroke();
-      
-      setCurrentStroke(prev => [...prev, coords]);
-    };
+    const stopDrawing = () => {
+      if (!isDrawing) return;
 
-    const stopDraw = (e?: React.MouseEvent | React.TouchEvent) => {
-      if (!drawing) return;
-      
-      e?.preventDefault();
-      setDrawing(false);
-      
-      // Send completed stroke data to parent
-      if (currentStroke.length > 0) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const strokeData: any = {
+      setIsDrawing(false);
+      if (onDrawingStateChange) {
+        onDrawingStateChange(false);
+      }
+
+      // Create the stroke data with proper structure
+      if (currentStroke.length > 0 && onStrokeComplete) {
+        const strokeData: StrokeData = {
           points: currentStroke,
-          timestamp: Date.now(),
-          color: "#2c3e50",
-          width: 3
+          color: currentColor,
+          thickness: currentThickness,
         };
-        onStrokeComplete?.(strokeData);
+        onStrokeComplete(strokeData);
       }
-      
+
       setCurrentStroke([]);
     };
 
-    const canvasClasses = [
-      styles.canvas,
-      drawing ? styles.drawing : '',
-    ].filter(Boolean).join(' ');
-
     return (
-      <div className={styles.canvasContainer}>
-        <canvas
-          ref={canvasRef}
-          className={canvasClasses}
-          onMouseDown={startDraw}
-          onMouseMove={draw}
-          onMouseUp={stopDraw}
-          onMouseLeave={stopDraw}
-          onTouchStart={startDraw}
-          onTouchMove={draw}
-          onTouchEnd={stopDraw}
-        />
-      </div>
+      <canvas
+        ref={canvasRef}
+        onMouseDown={startDrawing}
+        onMouseMove={draw}
+        onMouseUp={stopDrawing}
+        onMouseLeave={stopDrawing}
+        onTouchStart={startDrawing}
+        onTouchMove={draw}
+        onTouchEnd={stopDrawing}
+        style={{
+          width: "100%",
+          height: "100%",
+          cursor: "crosshair",
+          touchAction: "none",
+        }}
+      />
     );
   }
 );

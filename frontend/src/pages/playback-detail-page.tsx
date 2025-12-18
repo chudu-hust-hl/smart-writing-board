@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import { db, type LocalBoard } from "../services/db/indexedDb";
-import { playbackService } from "../services/api";
 import styles from "../styles/HomePage.module.css";
 
 export default function PlaybackDetailPage() {
@@ -12,6 +11,7 @@ export default function PlaybackDetailPage() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentStrokeIndex, setCurrentStrokeIndex] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isPlayingRef = useRef(false); // Track playback state with ref
   
   const localId = searchParams.get('id');
 
@@ -26,15 +26,6 @@ export default function PlaybackDetailPage() {
         const video = await db.boards.get(parseInt(localId));
         if (video) {
           setCurrentVideo(video);
-          
-          // Track playback session if it has serverBoardId
-          if (video.serverBoardId) {
-            try {
-              await playbackService.startPlaybackSession(video.serverBoardId);
-            } catch (error) {
-              console.error('Failed to track playback session:', error);
-            }
-          }
         } else {
           alert('Không tìm thấy video!');
           navigate('/playback');
@@ -68,10 +59,58 @@ export default function PlaybackDetailPage() {
     ctx.stroke();
   };
 
+  // New function: Draw stroke progressively point by point
+  const drawStrokeProgressive = async (ctx: CanvasRenderingContext2D, stroke: any, showDirection: boolean = true) => {
+    if (!stroke.points || stroke.points.length === 0) return;
+    
+    ctx.strokeStyle = stroke.color || "#2c3e50";
+    ctx.lineWidth = stroke.thickness || stroke.width || 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    
+    // Draw each point progressively
+    for (let i = 0; i < stroke.points.length; i++) {
+      if (!isPlayingRef.current) break;
+      
+      const point = stroke.points[i];
+      
+      if (i === 0) {
+        ctx.beginPath();
+        ctx.moveTo(point.x, point.y);
+        
+        // Draw starting point indicator
+        if (showDirection) {
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        const prevPoint = stroke.points[i - 1];
+        
+        // Draw line segment
+        ctx.beginPath();
+        ctx.moveTo(prevPoint.x, prevPoint.y);
+        ctx.lineTo(point.x, point.y);
+        ctx.stroke();
+        
+        // Draw end point indicator
+        if (showDirection && i === stroke.points.length - 1) {
+          ctx.beginPath();
+          ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      
+      // Delay between points (adjust for speed)
+      await new Promise(resolve => setTimeout(resolve, 50)); // 50ms per point
+    }
+  };
+
   const startPlayback = async () => {
     if (!canvasRef.current || playbackStrokes.length === 0) return;
     
     setIsPlaying(true);
+    isPlayingRef.current = true;
     setCurrentStrokeIndex(0);
     
     const canvas = canvasRef.current;
@@ -82,24 +121,28 @@ export default function PlaybackDetailPage() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     for (let i = 0; i < playbackStrokes.length; i++) {
-      if (!isPlaying) break;
+      if (!isPlayingRef.current) break;
       
-      setCurrentStrokeIndex(i);
-      drawStroke(ctx, playbackStrokes[i]);
+      setCurrentStrokeIndex(i + 1);
+      await drawStrokeProgressive(ctx, playbackStrokes[i], true); // Draw with direction indicators
       
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 300)); // Pause between strokes
     }
     
     setIsPlaying(false);
+    isPlayingRef.current = false;
     setCurrentStrokeIndex(playbackStrokes.length);
   };
 
   const stopPlayback = () => {
     setIsPlaying(false);
+    isPlayingRef.current = false; // Update ref to stop the loop
   };
 
   const resetCanvas = () => {
     if (!canvasRef.current) return;
+    
+    stopPlayback(); // Stop playback first
     
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d')!;
@@ -109,7 +152,6 @@ export default function PlaybackDetailPage() {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     setCurrentStrokeIndex(0);
-    setIsPlaying(false);
   };
 
   const showCompleteDrawing = () => {

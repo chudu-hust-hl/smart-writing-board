@@ -60,11 +60,13 @@ export default function HomePage() {
         return;
       }
 
+      console.log(shareData);
+
       const downloadedBoard: LocalBoard = {
         clientTempId: `downloaded-${Date.now()}`,
         title: shareData.title || "Downloaded Board",
         teacherName: shareData.teacherName,
-        strokes: [],
+        strokes: shareData.boardId.strokes,
         status: 'downloaded',
         serverBoardId: shareData.boardId as any,
         shortCode: shareData.shortCode,

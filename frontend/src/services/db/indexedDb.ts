@@ -1,8 +1,20 @@
 import Dexie from "dexie";
 
+export interface Point {
+  x: number;
+  y: number;
+  timestamp: number;
+}
+
+export interface StrokeData {
+  points: Point[];
+  color: string;
+  thickness: number;
+}
+
 export interface Stroke {
   id?: number;
-  data: string; // JSON của nét viết
+  data: string; // JSON của nét viết (legacy - can be deprecated)
   createdAt: Date;
 }
 
@@ -11,7 +23,7 @@ export interface LocalBoard {
   clientTempId: string;
   title: string;
   teacherName?: string;
-  strokes: any[];
+  strokes: StrokeData[]; // Changed from any[] to StrokeData[]
   status: 'local' | 'uploaded' | 'downloaded';
   serverBoardId?: string;
   shortCode?: string;

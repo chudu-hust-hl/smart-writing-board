@@ -34,9 +34,6 @@ export class Board extends Document {
   @Prop()
   videoUrl?: string; // URL trên EWS
 
-  @Prop({ unique: true, sparse: true })
-  shortCode?: string; // 6-character share code
-
   @Prop()
   thumbnailUrl?: string; // Thumbnail for preview
 

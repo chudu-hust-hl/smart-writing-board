@@ -18,7 +18,6 @@ export interface Board {
   videoUrl?: string;
   thumbnailUrl?: string;
   status: 'draft' | 'recorded' | 'uploaded';
-  shortCode: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -51,7 +50,7 @@ export interface SyncOfflineDataDto {
 
 export interface ShareLink {
   _id: string;
-  boardId: string;
+  boardId: Board;
   shortCode: string;
   title: string;
   description?: string;

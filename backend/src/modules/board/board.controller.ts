@@ -32,11 +32,6 @@ export class BoardController {
     return this.boardService.findAll();
   }
 
-  @Get('code/:shortCode')
-  findByShortCode(@Param('shortCode') shortCode: string) {
-    return this.boardService.findByShortCode(shortCode);
-  }
-
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.boardService.findOne(id);
@@ -70,10 +65,5 @@ export class BoardController {
     @Body(ValidationPipe) updateVideoDto: UpdateVideoDto,
   ) {
     return this.boardService.updateVideo(id, updateVideoDto);
-  }
-
-  @Post('sync')
-  syncOfflineData(@Body(ValidationPipe) syncOfflineDataDto: SyncOfflineDataDto) {
-    return this.boardService.syncOfflineData(syncOfflineDataDto);
   }
 }

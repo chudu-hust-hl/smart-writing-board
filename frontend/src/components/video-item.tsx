@@ -60,6 +60,7 @@ export default function VideoItem({
 
     setIsUploading(true);
     try {
+      console.log("Video", video)
       // Step 1: Create board on server with strokes
       const boardData = {
         title: video.title,
@@ -96,6 +97,7 @@ export default function VideoItem({
         onUploadSuccess();
       }
     } catch (error) {
+      console.log("Video err", video)
       console.error('Upload failed:', error);
       alert('❌ Upload thất bại. Vui lòng thử lại.');
     } finally {
@@ -145,7 +147,7 @@ export default function VideoItem({
         </div>
 
         <div style={{ fontSize: '0.8rem', color: '#666', marginBottom: '8px' }}>
-          {video.teacherName || 'Teacher'} • {video.strokes.length} nét vẽ
+          {video.teacherName || 'Teacher'}
         </div>
 
         <div style={{ marginBottom: '8px' }}>
@@ -175,7 +177,7 @@ export default function VideoItem({
             to={`/playback/watch?id=${video.id}`}
             className={styles.itemButton}
           >
-            Xem video
+            Xem lại
           </Link>
 
           {showUploadButton && video.status === 'local' && (
@@ -185,7 +187,7 @@ export default function VideoItem({
               className={`${styles.itemButton} ${styles.primary}`}
               style={{ background: isUploading ? '#ccc' : undefined }}
             >
-              {isUploading ? 'Đang upload...' : '☁️ Upload'}
+              {isUploading ? 'Đang upload...' : 'Upload'}
             </button>
           )}
 
