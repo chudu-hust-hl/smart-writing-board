@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams, Link, useNavigate } from "react-router-dom";
 import { db, type LocalBoard } from "../services/db/indexedDb";
-import styles from "../styles/HomePage.module.css";
+import styles from "../styles/PlayBack.module.css";
 
 export default function PlaybackDetailPage() {
   const [searchParams] = useSearchParams();
@@ -59,7 +59,6 @@ export default function PlaybackDetailPage() {
     ctx.stroke();
   };
 
-  // New function: Draw stroke progressively point by point
   const drawStrokeProgressive = async (ctx: CanvasRenderingContext2D, stroke: any, showDirection: boolean = true) => {
     if (!stroke.points || stroke.points.length === 0) return;
     
@@ -187,8 +186,8 @@ export default function PlaybackDetailPage() {
 
   if (loading) {
     return (
-      <div className={styles.homeContainer}>
-        <div style={{ textAlign: "center", marginTop: "2rem" }}>
+      <div className={styles.pageContainer}>
+        <div className={styles.centeredBlock}>
           <h2>⏳ Đang tải...</h2>
         </div>
       </div>
@@ -197,13 +196,15 @@ export default function PlaybackDetailPage() {
 
   if (!currentVideo) {
     return (
-      <div className={styles.homeContainer}>
-        <div style={{ textAlign: "center", marginTop: "2rem" }}>
+      <div className={styles.pageContainer}>
+        <div className={styles.centeredBlock}>
           <h2>❌ Không tìm thấy video</h2>
-          <Link to="/playback" className={styles.actionButton} style={{ marginTop: '20px', display: 'inline-flex' }}>
-            <span className={styles.buttonIcon}>◀️</span>
-            <span className={styles.buttonText}>Quay lại danh sách</span>
-          </Link>
+          <div className={styles.centerLinkRow}>
+            <Link to="/playback" className={styles.actionButton}>
+              <span className={styles.buttonIcon}>◀️</span>
+              <span className={styles.buttonText}>Quay lại danh sách</span>
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -212,43 +213,25 @@ export default function PlaybackDetailPage() {
   const strokeCount = playbackStrokes.length;
 
   return (
-    <div className={styles.homeContainer}>
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <h1 className={styles.title}>
+    <div className={styles.pageContainer}>
+      <div className={styles.pageHeaderCentered}>
+        <h1 className={styles.pageTitle}>
           <span>🎬</span> Phát lại video
         </h1>
-        <h3 style={{ color: '#2c3e50', margin: '0 0 1rem 0' }}>{currentVideo.title}</h3>
-        <p style={{ color: '#666', margin: 0 }}>
+        <h3 className={styles.pageSubheading}>{currentVideo.title}</h3>
+        <p className={styles.pageMeta}>
           {strokeCount} nét vẽ • {currentVideo.teacherName || 'Teacher'}
           {currentVideo.status === 'uploaded' && (
-            <span style={{ 
-              marginLeft: '12px',
-              padding: '4px 8px',
-              background: '#28a745',
-              color: 'white',
-              borderRadius: '4px',
-              fontSize: '0.85em'
-            }}>
-              Đã upload
-            </span>
+            <span className={`${styles.badge} ${styles.badgeUploaded}`}>Đã upload</span>
           )}
           {currentVideo.status === 'downloaded' && (
-            <span style={{ 
-              marginLeft: '12px',
-              padding: '4px 8px',
-              background: '#17a2b8',
-              color: 'white',
-              borderRadius: '4px',
-              fontSize: '0.85em'
-            }}>
-              Đã tải về
-            </span>
+            <span className={`${styles.badge} ${styles.badgeDownloaded}`}>Đã tải về</span>
           )}
         </p>
       </div>
 
-      <div className={styles.savedSection} style={{ maxWidth: '1200px' }}>
-        <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
+      <div className={styles.sectionCard}>
+        <div className={styles.sectionControls}>
           <div className={styles.actionButtons}>
             <button 
               onClick={startPlayback}
@@ -288,32 +271,20 @@ export default function PlaybackDetailPage() {
           </div>
           
           {strokeCount > 0 && (
-            <p style={{ margin: '1rem 0 0 0', color: '#666' }}>
+            <p className={styles.infoText}>
               Nét {currentStrokeIndex} / {strokeCount}
             </p>
           )}
         </div>
 
-        <div style={{ 
-          background: 'white', 
-          borderRadius: '16px', 
-          padding: '20px',
-          boxShadow: '0 8px 32px rgba(0, 123, 255, 0.15)',
-          border: '2px solid #e1f0ff'
-        }}>
+        <div className={styles.canvasCard}>
           <canvas
             ref={canvasRef}
-            style={{
-              width: '100%',
-              height: '500px',
-              border: '2px solid #e1f0ff',
-              borderRadius: '12px',
-              background: 'white'
-            }}
+            className={styles.playbackCanvas}
           />
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: '2rem', display: 'flex', gap: '12px', justifyContent: 'center' }}>
+        <div className={styles.centerLinkRow}>
           <Link to="/playback" className={styles.actionButton}>
             <span className={styles.buttonIcon}>◀️</span>
             <span className={styles.buttonText}>Quay lại danh sách</span>

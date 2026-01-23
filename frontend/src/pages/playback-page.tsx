@@ -46,7 +46,7 @@ export default function PlaybackPage() {
   if (loading) {
     return (
       <div className={styles.homeContainer}>
-        <div style={{ textAlign: "center", marginTop: "2rem" }}>
+        <div className={styles.centeredBlock}>
           <h2>⏳ Đang tải...</h2>
         </div>
       </div>
@@ -64,7 +64,7 @@ export default function PlaybackPage() {
         </p>
       </div>
 
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+      <div className={styles.sectionControls}>
         <Link to="/" className={styles.actionButton}>
           <span className={styles.buttonIcon}>🏠</span>
           <span className={styles.buttonText}>Về trang chủ</span>

@@ -120,32 +120,22 @@ export default function HomePage() {
       </div>
 
       {showShareInput && (
-        <div className={styles.savedSection} style={{ maxWidth: '600px', margin: '0 auto 2rem' }}>
-          <h3 style={{ textAlign: 'center', marginBottom: '1rem', color: '#2c3e50' }}>
+        <div className={`${styles.savedSection} ${styles.shareInputSection}`}>
+          <h3 className={styles.shareInputTitle}>
             Nhập mã chia sẻ để tải video
           </h3>
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div className={styles.shareInputRow}>
             <input
               type="text"
               value={shareCodeInput}
               onChange={(e) => setShareCodeInput(e.target.value.toUpperCase())}
               placeholder="Nhập mã (VD: ABC123)"
-              style={{
-                flex: 1,
-                padding: '12px',
-                fontSize: '16px',
-                border: '2px solid #e1f0ff',
-                borderRadius: '8px',
-                textAlign: 'center',
-                fontFamily: 'monospace',
-                textTransform: 'uppercase'
-              }}
+              className={styles.shareInput}
               maxLength={6}
             />
             <button
               onClick={handleEnterShareCode}
-              className={`${styles.actionButton} ${styles.primary}`}
-              style={{ margin: 0 }}
+              className={`${styles.actionButton} ${styles.primary} ${styles.shareSubmitButton}`}
             >
               <span className={styles.buttonIcon}>⬇️</span>
               <span className={styles.buttonText}>Tải về</span>
@@ -188,7 +178,7 @@ export default function HomePage() {
             </div>
 
             {recentVideos.length >= 6 && (
-              <div style={{ textAlign: 'center', marginTop: '32px' }}>
+              <div className={styles.centerActionWrapper}>
                 <Link to="/playback" className={styles.actionButton}>
                   <span className={styles.buttonIcon}>📋</span>
                   <span className={styles.buttonText}>Xem tất cả video</span>

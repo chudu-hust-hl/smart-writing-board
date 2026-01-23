@@ -4,6 +4,7 @@ import { type LocalBoard, db } from "../services/db/indexedDb";
 import { boardService, shareService } from "../services/api";
 import ShareSuccessDialog from "./share-success-dialog";
 import styles from "../styles/HomePage.module.css";
+import Toast from "../components/toast";
 
 interface VideoItemProps {
   video: LocalBoard;
@@ -21,6 +22,7 @@ export default function VideoItem({
   const [isUploading, setIsUploading] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
   const [uploadedCode, setUploadedCode] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; type?: "success"|"error"|"info" } | null>(null);
 
   const formatDate = (date: Date | string) => {
     const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -42,25 +44,11 @@ export default function VideoItem({
     }
   };
 
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'local':
-        return <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: '#ffc107', color: 'white', borderRadius: '4px' }}>Cục bộ</span>;
-      case 'uploaded':
-        return <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: '#28a745', color: 'white', borderRadius: '4px' }}>Đã upload</span>;
-      case 'downloaded':
-        return <span style={{ fontSize: '0.75rem', padding: '2px 8px', background: '#17a2b8', color: 'white', borderRadius: '4px' }}>Đã tải về</span>;
-      default:
-        return null;
-    }
-  };
-
   const handleUpload = async () => {
     if (!video.id) return;
 
     setIsUploading(true);
     try {
-      console.log("Video", video)
       // Step 1: Create board on server with strokes
       const boardData = {
         title: video.title,
@@ -97,8 +85,8 @@ export default function VideoItem({
         onUploadSuccess();
       }
     } catch (error) {
-      console.log("Video err", video)
       console.error('Upload failed:', error);
+      console.log("Video err", video)
       alert('❌ Upload thất bại. Vui lòng thử lại.');
     } finally {
       setIsUploading(false);
@@ -107,7 +95,7 @@ export default function VideoItem({
 
   const handleCopyCode = (code: string) => {
     navigator.clipboard.writeText(code).then(() => {
-      alert(`✅ Đã sao chép mã: ${code}`);
+      setToast({ message: `Đã sao chép mã: ${code}`, type: 'success' });
     }).catch(() => {
       alert('❌ Không thể sao chép. Vui lòng thử lại.');
     });
@@ -133,37 +121,27 @@ export default function VideoItem({
             <img 
               src={video.thumbnailUrl} 
               alt={video.title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '8px' }}
+              className={styles.itemThumbnail}
             />
           ) : (
-            <span style={{ fontSize: '3rem' }}>
+            <span className={styles.itemPreviewIcon}>
               {getVideoIcon(video.status)}
             </span>
           )}
         </div>
 
-        <div style={{ marginBottom: '8px' }}>
-          <strong>{video.title}</strong>
+        <div className={styles.itemTitle}>
+          {video.title}
         </div>
 
-        <div style={{ fontSize: '0.8rem', color: '#666', marginBottom: '8px' }}>
+        <div className={styles.itemMeta}>
           {video.teacherName || 'Teacher'}
         </div>
 
-        <div style={{ marginBottom: '8px' }}>
-          {getStatusBadge(video.status)}
+        <div className={styles.itemMetaRow}>
           {displayShortCode && (
             <span 
-              style={{ 
-                fontSize: '0.75rem', 
-                marginLeft: '8px',
-                padding: '2px 8px',
-                background: '#007bff',
-                color: 'white',
-                borderRadius: '4px',
-                fontFamily: 'monospace',
-                cursor: 'pointer'
-              }}
+              className={styles.shortCodeChip}
               onClick={() => handleCopyCode(displayShortCode)}
               title="Click để sao chép"
             >
@@ -185,18 +163,8 @@ export default function VideoItem({
               onClick={handleUpload}
               disabled={isUploading}
               className={`${styles.itemButton} ${styles.primary}`}
-              style={{ background: isUploading ? '#ccc' : undefined }}
             >
               {isUploading ? 'Đang upload...' : 'Upload'}
-            </button>
-          )}
-
-          {video.status === 'uploaded' && video.shortCode && (
-            <button
-              onClick={() => handleCopyCode(video.shortCode!)}
-              className={styles.itemButton}
-            >
-              📋 Copy mã
             </button>
           )}
 
@@ -209,7 +177,16 @@ export default function VideoItem({
             </button>
           )}
         </div>
-      </div>
+
+        {toast && (
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            onClose={() => setToast(null)}
+            duration={2500}
+          />
+        )}
+      </div> 
 
       <ShareSuccessDialog
         isOpen={showDialog}

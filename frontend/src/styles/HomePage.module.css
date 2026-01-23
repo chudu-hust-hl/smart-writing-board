@@ -153,7 +153,51 @@
   justify-content: center;
   color: #a7d8ff;
   font-size: 2rem;
+  overflow: hidden;
 }
+
+.itemThumbnail {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.itemPreviewIcon {
+  font-size: 3rem;
+}
+
+.itemTitle {
+  margin-bottom: 8px;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.itemMeta {
+  font-size: 0.85rem;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.itemMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+  justify-content: center;
+}
+
+.shortCodeChip {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  background: #007bff;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  align-items: center;
+}
+.shortCodeChip:hover { background: #0069d9; }
 
 .itemActions {
   display: flex;
@@ -187,6 +231,17 @@
   background: #495057;
 }
 
+.itemButton.primary {
+  background: #007bff;
+}
+.itemButton.primary:hover {
+  background: #0056b3;
+}
+.itemButton:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
 .emptyState {
   text-align: center;
   padding: 60px 20px;
@@ -207,6 +262,119 @@
 .emptySubtext {
   font-size: 0.95rem;
   opacity: 0.8;
+}
+
+/* Share input section styles (HomePage share code UI) */
+.shareInputSection {
+  max-width: 600px;
+  margin: 0 auto 2rem;
+}
+
+.shareInputTitle {
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #2c3e50;
+  font-weight: 700;
+}
+
+.shareInputRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.shareInput {
+  flex: 1;
+  padding: 12px;
+  font-size: 16px;
+  border: 2px solid #e1f0ff;
+  border-radius: 8px;
+  text-align: center;
+  font-family: monospace;
+  text-transform: uppercase;
+  background: #fff;
+}
+
+/* Ensure the submit button aligns nicely with the input */
+.shareSubmitButton {
+  margin: 0;
+}
+
+.centerActionWrapper {
+  text-align: center;
+  margin-top: 32px;
+}
+
+/* Centered page header used in Playback pages */
+.pageHeaderCentered {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.pageSubheading {
+  color: #2c3e50;
+  margin: 0 0 1rem 0;
+  font-weight: 700;
+}
+
+.pageMeta {
+  color: #666;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Wider saved section for canvas playback */
+.savedSectionWide {
+  max-width: 1200px;
+}
+
+/* Controls group spacing */
+.sectionControls {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+/* Informational text below controls */
+.infoText {
+  margin: 1rem 0 0 0;
+  color: #666;
+}
+
+/* Card wrapper for canvas area on playback detail */
+.canvasCard {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 123, 255, 0.15);
+  border: 2px solid #e1f0ff;
+}
+
+/* Canvas element styling with responsive height */
+.playbackCanvas {
+  width: 100%;
+  height: 500px;
+  border: 2px solid #e1f0ff;
+  border-radius: 12px;
+  background: white;
+}
+
+/* Bottom center link row */
+.centerLinkRow {
+  text-align: center;
+  margin-top: 2rem;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* Generic centered block for loading/empty states */
+.centeredBlock {
+  text-align: center;
+  margin-top: 2rem;
 }
 
 /* Responsive design */
@@ -242,9 +410,42 @@
     grid-template-columns: 1fr;
     gap: 16px;
   }
+
+  .shareInputRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .shareSubmitButton {
+    width: 100%;
+  }
+
+  .savedItem {
+    padding: 16px;
+  }
+
+  .itemPreview {
+    height: 100px;
+  }
+
+  .itemPreviewIcon {
+    font-size: 2.6rem;
+  }
+
+  .canvasCard {
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .playbackCanvas {
+    height: 380px;
+  }
 }
 
 @media (max-width: 480px) {
+  .homeContainer {
+    padding: 8px;
+  }
+  
   .title {
     font-size: 1.8rem;
   }
@@ -256,5 +457,26 @@
   .actionButton {
     min-width: 200px;
     padding: 14px 24px;
+  }
+
+  .shareInputSection {
+    margin: 0 0 1.5rem 0;
+  }
+  .shareInput {
+    font-size: 15px;
+    padding: 12px;
+  }
+
+  .itemPreview {
+    height: 96px;
+  }
+
+  .canvasCard {
+    border-radius: 10px;
+    padding: 10px;
+  }
+
+  .playbackCanvas {
+    height: 320px;
   }
 }

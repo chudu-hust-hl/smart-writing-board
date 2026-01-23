@@ -1,5 +1,6 @@
 import CanvasBoard from "../components/canvas-board";
 import Toolbar from "../components/toolbar";
+import Toast from "../components/toast";
 import ShareSuccessDialog from "../components/share-success-dialog";
 import { useRef, useState, useCallback } from "react";
 import { db, type LocalBoard, type StrokeData, type Point } from "../services/db/indexedDb";
@@ -15,6 +16,7 @@ export default function BoardPage() {
   const [shareCode, setShareCode] = useState<string | null>(null);
   const [showShareDialog, setShowShareDialog] = useState(false);
   const [boardTitle, setBoardTitle] = useState<string>("");
+  const [toast, setToast] = useState<{ message: string; type?: "success"|"error"|"info" } | null>(null);
 
   const generateClientTempId = () => {
     return `local-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -59,7 +61,6 @@ export default function BoardPage() {
 
   const handleUndo = useCallback(() => {
     if (strokes.length === 0) {
-      alert("Không có nét nào để hoàn tác.");
       return;
     }
 
@@ -81,7 +82,7 @@ export default function BoardPage() {
 
   const handleSaveLocally = useCallback(async () => {
     if (strokes.length === 0) {
-      alert("Chưa có nội dung để lưu!");
+      setToast({ message: "Chưa có nội dung để lưu.", type: "info" });
       return;
     }
 
@@ -98,17 +99,16 @@ export default function BoardPage() {
 
       const id = await db.boards.add(localBoard);
       setCurrentBoardId(id);
-      alert("✅ Đã lưu board cục bộ thành công!");
+      setToast({ message: "Đã lưu board cục bộ thành công!", type: "success" });
       setIsRecording(false);
     } catch (error) {
-      console.error("Failed to save locally:", error);
-      alert("❌ Có lỗi khi lưu cục bộ.");
+      setToast({ message: "Có lỗi khi lưu cục bộ.", type: "error" });
     }
   }, [strokes]);
 
   const handleUploadAndShare = useCallback(async () => {
     if (strokes.length === 0) {
-      alert("Chưa có nội dung để upload!");
+      setToast({ message: "Chưa có nội dung để upload.", type: "info" });
       return;
     }
 
@@ -135,7 +135,7 @@ export default function BoardPage() {
       }
 
       if (!localBoard) {
-        alert("❌ Không tìm thấy board cục bộ.");
+        setToast({ message: "Không tìm thấy bảng cục bộ.", type: "error" });
         return;
       }
 
@@ -169,8 +169,7 @@ export default function BoardPage() {
       setIsRecording(false);
 
     } catch (error) {
-      console.error("Failed to upload and share:", error);
-      alert("❌ Có lỗi khi upload. Vui lòng thử lại.");
+      setToast({ message: "Có lỗi khi upload.", type: "error" });
     }
   }, [strokes, currentBoardId]);
 
@@ -204,28 +203,10 @@ export default function BoardPage() {
 
       {/* Action buttons for upload and share */}
       {isRecording && strokes.length > 0 && (
-        <div style={{ 
-          position: 'fixed', 
-          bottom: '100px', 
-          right: '24px', 
-          zIndex: 1000,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px'
-        }}>
+        <div className={styles.uploadActionsContainer}>
           <button
             onClick={handleUploadAndShare}
-            style={{
-              padding: '12px 24px',
-              background: 'linear-gradient(135deg, #28a745 0%, #20c997 100%)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '12px',
-              fontSize: '14px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(40, 167, 69, 0.3)',
-            }}
+            className={styles.uploadActionButton}
           >
             📤 Upload & Lấy mã chia sẻ
           </button>
@@ -243,6 +224,15 @@ export default function BoardPage() {
         shortCode={shareCode || ''}
         title={boardTitle}
       />
+
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+          duration={2500}
+        />
+      )}
     </div>
   );
 }
